@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音圓點歌本</title>
+<meta name="claude:search" content="音圓伴唱機的點歌查詢網頁，可用歌名、歌手或歌號搜尋，並依語言、字數與新歌篩選。歌號以大字顯示，也能把歌加入自己的歌單。黑底白字。也可稱為歌本、點歌本、歌號查詢、karaoke songbook。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#000;--ink:#fff;--soft:#b4b4b4;--line:#333;--num:#fff;--pink:#ffd400;--field:#111}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-block:24px 6px}
+h1{font-size:clamp(32px,6vw,48px);font-weight:900;line-height:1.05;margin:0 0 16px}
+.find{position:relative}
+#q{width:100%;height:60px;border:0;border-radius:10px;padding:0 64px 0 18px;background:#fff;color:#000;font-size:20px;font-weight:500}
+#q::placeholder{color:#5c5c5c;font-weight:400}
+#q::-webkit-search-cancel-button{display:none}
+#clr{position:absolute;right:6px;top:8px;height:44px;padding:0 12px;border:0;background:none;color:#000;font-weight:700}
+</style>
+<header><div class="w">
+<h1>音圓點歌本</h1>
+<div class="find"><input id="q" type="search" autocomplete="off" placeholder="歌名、歌手或歌號" aria-label="搜尋歌名、歌手或歌號"><button id="clr" type="button" hidden>清除</button></div>
+</div></header>
+
+<style>
+nav{border-bottom:1px solid var(--line);padding-block:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,#share,#empty button,#more{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;background:var(--field);font-weight:500}
+.chips button[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+#fav[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#000}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px}
+</style>
+<nav aria-label="篩選"><div class="w">
+<div class="chips" id="langs"></div>
+<div class="opts">
+<select id="len" aria-label="歌名字數"><option value="">不限字數</option></select>
+<select id="date" aria-label="發行期別"><option value="">全部期別</option></select>
+<select id="sort" aria-label="排序"><option value="new">新歌在前</option><option value="len">歌名字少在前</option><option value="singer">依歌手</option><option value="code">依歌號</option></select>
+<span class="chips"><button id="fav" type="button" aria-pressed="false">我的歌單</button></span>
+</div></div></nav>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:12px;color:var(--soft)}
+#list{list-style:none;margin:4px 0 0;padding:0}
+#list li{display:grid;grid-template-columns:8.2ch minmax(0,1fr) auto;column-gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px;font-size:16px}
+.no{font-size:26px;font-weight:700;color:var(--num);font-variant-numeric:tabular-nums;grid-column:1;width:max-content}
+#list li{grid-template-columns:104px minmax(0,1fr) auto}
+.t{font-size:20px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.t small{font-size:15px;font-weight:400;color:var(--soft);margin-left:4px}
+.s{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;color:var(--soft);font-size:15px}
+.s button{border:0;background:none;padding:6px 0;font-size:15px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-align:start}
+.add{min-width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:none;font-size:15px;font-weight:500}
+.add[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+#empty{padding:48px 0;text-align:center;font-size:18px}
+#more{display:block;margin:20px auto}
+footer{padding-block:20px 40px;color:var(--soft);font-size:14px}
+footer a{color:inherit}
+@media(max-width:520px){#list li{grid-template-columns:84px minmax(0,1fr) auto;column-gap:10px}.no{font-size:22px}.t{font-size:18px}.add{min-width:54px}}
+</style>
+<main class="w">
+<div class="bar"><span id="msg" role="status">歌單載入中…</span><button id="share" type="button" hidden>複製歌單</button></div>
+<ul id="list"></ul>
+<div id="empty" hidden><p id="why"></p><button id="reset" type="button">清除所有條件</button></div>
+<button id="more" type="button" hidden>顯示更多</button>
+</main>
+<footer class="w">資料來源：<a href="https://song.corp.com.tw/songs.aspx?company=%E9%9F%B3%E5%9C%93">台灣點歌王</a>，<span id="upd">2026 年 12 月 31 日擷取</span>，每月更新一次。較舊的歌沒有期別，部分歌曲來源未註明歌手。「我的歌單」只存在這台裝置的瀏覽器。</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), PAGE=60, KEY='yinyuan-v1';
+const LANGS=['全部','台語','國語','客家','日文','山地','兒歌','英文','粵語'];
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/臺/g,'台');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let songs=[], hits=[], shown=0, st={q:'',lang:'全部',len:'',date:'',sort:'new',fav:false}, favs=[];
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(st,d.st);favs=d.favs||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,favs}))}catch(e){}};
+
+// CSV 解析（支援引號）
+const parse=t=>{const out=[];let row=[],f='',inQ=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inQ){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else inQ=false}else f+=c}
+    else if(c==='"')inQ=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out.slice(1)};
+
+const SORT={new:(a,b)=>b.date.localeCompare(a.date)||a.len-b.len||a.i-b.i, len:(a,b)=>a.len-b.len||a.i-b.i,
+  singer:(a,b)=>(!a.singer-!b.singer)||a.singer.localeCompare(b.singer,'zh-Hant')||a.i-b.i, code:(a,b)=>a.code-b.code};
+
+const row=s=>{const on=favs.includes(s.code);return `<li><span class="no">${esc(s.code)}</span><div><div class="t">${esc(s.name)}${s.note?`<small>${esc(s.note)}</small>`:''}</div><div class="s">${s.singer?s.singer.split('+').map(n=>`<button type="button" data-singer="${esc(n)}">${esc(n)}</button>`).join(''):'<span>未註明歌手</span>'}<span>${esc(s.lang)}${s.date?'　'+esc(s.date):''}</span></div></div><button type="button" class="add" data-code="${esc(s.code)}" aria-pressed="${on}" aria-label="${on?'移出':'加入'}歌單：${esc(s.name)}">${on?'已加入':'加入'}</button></li>`};
+
+const more=()=>{$('list').insertAdjacentHTML('beforeend',hits.slice(shown,shown+PAGE).map(row).join(''));shown=Math.min(shown+PAGE,hits.length);$('more').hidden=shown>=hits.length};
+const draw=()=>{
+  $('q').value!==st.q&&($('q').value=st.q);$('clr').hidden=!st.q;
+  for(const k of['len','date','sort'])$(k).value=st[k];
+  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===st.lang));
+  $('fav').setAttribute('aria-pressed',st.fav);$('fav').textContent='我的歌單'+(favs.length?` ${favs.length}`:'');
+  const w=norm(st.q).split(/\s+/).filter(Boolean),set=new Set(favs);
+  hits=songs.filter(s=>(!st.fav||set.has(s.code))&&(st.lang==='全部'||s.lang===st.lang)&&(!st.len||s.len==st.len)&&(!st.date||s.date===st.date)&&w.every(x=>s.key.includes(x)));
+  const one=w.join(' '),rank=s=>s.nkey===one||s.code===one?0:s.nkey.startsWith(one)||s.code.startsWith(one)?1:2,f=SORT[st.sort]||SORT.new;
+  if(one)hits.forEach(s=>s.r=rank(s));
+  hits.sort((a,b)=>(one?a.r-b.r:0)||f(a,b));
+  $('list').textContent='';shown=0;more();
+  $('msg').textContent=`${hits.length.toLocaleString()} 首`;
+  $('share').hidden=!(st.fav&&hits.length);$('share').textContent='複製歌單';
+  $('empty').hidden=!!hits.length;
+  $('why').textContent=st.fav&&!favs.length?'歌單還是空的。在歌曲右邊按「加入」，就會收在這裡。':'找不到符合的歌，試試少打幾個字。';
+  save();
+};
+const set=o=>{Object.assign(st,o);draw()};
+
+$('langs').innerHTML=LANGS.map(l=>`<button type="button" data-lang="${l}">${l}</button>`).join('');
+$('len').insertAdjacentHTML('beforeend','一二三四五六七八九十'.split('').map((c,i)=>`<option value="${i+1}">${c}字</option>`).join('')+'<option value="11">十字以上</option>');
+let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>set({q:e.target.value}),120)});
+$('clr').onclick=()=>{set({q:''});$('q').focus()};
+$('langs').onclick=e=>{const b=e.target.closest('button');b&&set({lang:b.dataset.lang})};
+for(const k of['len','date','sort'])$(k).onchange=e=>set({[k]:e.target.value});
+$('fav').onclick=()=>set({fav:!st.fav});
+$('reset').onclick=()=>set({q:'',lang:'全部',len:'',date:'',fav:false});
+$('more').onclick=more;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.singer){set({q:b.dataset.singer});scrollTo(0,0);return}
+  const c=b.dataset.code,on=!favs.includes(c);favs=on?[...favs,c]:favs.filter(x=>x!==c);
+  if(st.fav)return draw();
+  b.setAttribute('aria-pressed',on);b.textContent=on?'已加入':'加入';$('fav').textContent='我的歌單'+(favs.length?` ${favs.length}`:'');save()};
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(hits.map(s=>`${s.code} ${s.name}${s.note} ${s.singer}`.trim()).join('\n'));$('share').textContent='已複製'}catch(e){$('share').textContent='無法複製'}};
+
+(async()=>{try{
+  const r=await fetch('songs.csv');if(!r.ok)throw 0;
+  const rd=r.body.getReader(),bits=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('msg').textContent=`歌單載入中，已收到 ${(n/1048576).toFixed(1)} MB`}
+  // updates.csv：每月新增的歌，欄位與 songs.csv 相同；meta.json：最後更新日
+  const get=async f=>{try{const r=await fetch(f);return r.ok?await r.text():''}catch(e){return ''}};
+  const [add,meta]=await Promise.all([get('updates.csv'),get('meta.json')]),seen=new Set();
+  try{const d=JSON.parse(meta).updated.split('-');$('upd').textContent=`${+d[0]} 年 ${+d[1]} 月 ${+d[2]} 日更新`}catch(e){}
+  songs=[...parse(await new Blob(bits).text()),...parse(add)].filter(c=>{const k=c[0]+c[3]+c[1];return c[0]&&!seen.has(k)&&seen.add(k)}).map((c,i)=>({i,code:c[0],name:c[1],singer:c[2],lang:c[3],len:+c[4],date:c[5]||'',note:c[6]||'',nkey:norm(c[1]),key:norm([c[0],c[1],c[6]||'',c[2]].join(' '))}));
+  $('date').insertAdjacentHTML('beforeend',[...new Set(songs.map(s=>s.date))].filter(Boolean).sort().reverse().map(d=>`<option>${esc(d)}</option>`).join(''));
+  draw();
+}catch(e){$('msg').textContent='歌單載入失敗，請重新整理頁面。'}})();
+}
+</script>
+</body>
+</html>
